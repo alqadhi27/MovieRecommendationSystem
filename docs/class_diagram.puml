@@ -1,0 +1,49 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F5F9FF
+  BorderColor #2B5C9E
+}
+
+class DataLoader {
+  - csv_path : Path
+  + prepare() : DataFrame
+  - _clean(df) : DataFrame
+  - _split_list(value) : list
+  - _build_text_features(df) : DataFrame
+}
+
+class MovieRecommender {
+  - loader : DataLoader
+  - movies : DataFrame
+  - vectorizer : TfidfVectorizer
+  - matrix : sparse matrix
+  + fit() : MovieRecommender
+  + get_movies() : DataFrame
+  + list_genres() : list
+  + search_titles(query, limit=20) : DataFrame
+  + filter_movies(filters=None) : DataFrame
+  + recommend_by_title(movie_id, n=5, filters=None) : DataFrame
+  + recommend_by_text(text, n=5, filters=None) : DataFrame
+  + explain_by_title(movie_id, recommended_id) : dict
+  + explain_by_text(text, recommended_id) : list
+  - _top_n(scores, n, candidates, exclude=None) : DataFrame
+}
+
+class "scikit-learn" as SK <<external library>> #EEEEEE {
+  TfidfVectorizer
+  cosine_similarity
+}
+
+MovieRecommender --> DataLoader : uses (prepare)
+MovieRecommender ..> SK : uses\n(external library)
+note bottom of MovieRecommender
+  filters: optional dictionary
+  (genres, year_min, year_max, min_rating).
+  Recommendations never contain
+  the similarity score.
+end note
+@enduml

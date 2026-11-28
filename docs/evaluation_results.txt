@@ -1,0 +1,66 @@
+=== PERFORMANCE ===
+Movies: 18095 | TF-IDF matrix: 18095 x 49120
+DataLoader.prepare(): 0.32 s
+Full startup (prepare + TF-IDF fit): 0.86 s
+search_titles('the'): average 4.9 ms, worst 8.8 ms (20 runs)
+recommend_by_title: average 13.9 ms, worst 16.8 ms (20 runs)
+recommend_by_title + filters: average 19.0 ms, worst 24.5 ms (20 runs)
+recommend_by_text: average 11.9 ms, worst 13.3 ms (20 runs)
+
+=== QUALITATIVE SAMPLE: by title ===
+- Inception (2010) | Action, Science Fiction, Adventure
+    -> The Cell (2000) | Horror, Science Fiction, Thriller | shared: genres: Science Fiction; keywords: virtual reality, california, subconscious
+    -> Enemy (2013) | Thriller, Mystery | shared: keywords: subconscious
+    -> House (1986) | Comedy, Horror | shared: keywords: subconscious
+    -> The Good Night (2007) | Comedy, Drama, Romance, Fantasy, Music | shared: keywords: subconscious
+    -> The Matrix (1999) | Action, Science Fiction | shared: genres: Action, Science Fiction; keywords: dream, virtual reality, philosophy, dream world
+- Toy Story (1995) | Animation, Adventure, Family, Comedy
+    -> Toy Story 2 (1999) | Animation, Comedy, Family | shared: genres: Animation, Family, Comedy; keywords: friendship, buddy, toy comes to life; directors: John Lasseter
+    -> Toy Story 3 (2010) | Animation, Family, Comedy | shared: genres: Animation, Family, Comedy; keywords: buddy, toy comes to life
+    -> Toy Story 4 (2019) | Family, Adventure, Animation, Comedy, Fantasy | shared: genres: Animation, Adventure, Family, Comedy; keywords: friendship, buddy, toy comes to life
+    -> Beyond Infinity: Buzz and the Journey to Lightyear (2022) | Documentary | shared: nothing
+    -> Buzz Lightyear of Star Command: The Adventure Begins (2000) | Animation, Family, Comedy, Science Fiction, Adventure | shared: genres: Animation, Adventure, Family, Comedy
+- The Dark Knight (2008) | Drama, Action, Crime, Thriller
+    -> Batman (1989) | Fantasy, Action, Crime | shared: genres: Action, Crime; keywords: crime fighter, superhero, based on comic, organized crime, super power
+    -> The Dark Knight Rises (2012) | Action, Crime, Drama, Thriller | shared: genres: Drama, Action, Crime, Thriller; keywords: secret identity, crime fighter, superhero, based on comic, vigilante, tragic hero; directors: Christopher Nolan
+    -> Batman: The Long Halloween, Part One (2021) | Animation, Mystery, Action, Crime | shared: genres: Action, Crime; keywords: superhero, based on comic
+    -> Batman: The Long Halloween, Part Two (2021) | Animation, Mystery, Action, Crime | shared: genres: Action, Crime; keywords: superhero
+    -> Batman: Under the Red Hood (2010) | Science Fiction, Crime, Action, Animation, Mystery | shared: genres: Action, Crime; keywords: joker, superhero, based on comic, vigilante, organized crime, super power
+- Titanic (1997) | Drama, Romance
+    -> A Night to Remember (1958) | Drama, Action, History | shared: genres: Drama; keywords: ship, iceberg, titanic, based on true story, disaster, 1910s
+    -> Titanic 666 (2022) | Mystery, Thriller, Horror | shared: nothing
+    -> The Legend of 1900 (1998) | Drama, Music, Romance | shared: genres: Drama, Romance; keywords: ship
+    -> Death Ship (1980) | Adventure, Horror, Mystery, Thriller | shared: keywords: ship, shipwreck
+    -> Titanic (1953) | Drama, Romance | shared: genres: Drama, Romance; keywords: titanic
+- The Matrix (1999) | Action, Science Fiction
+    -> The Matrix Resurrections (2021) | Science Fiction, Action, Adventure | shared: genres: Action, Science Fiction; keywords: man vs machine, artificial intelligence (a.i.), virtual reality, prophecy, dystopia, cyberpunk, dream world, woman director, gnosticism; directors: Lana Wachowski
+    -> The Matrix Revolutions (2003) | Adventure, Action, Thriller, Science Fiction | shared: genres: Action, Science Fiction; keywords: man vs machine, martial arts, dream, artificial intelligence (a.i.), saving the world, virtual reality, fight, truth, philosophy, dystopia, cyberpunk, woman director, action hero, gnosticism; directors: Lana Wachowski, Lilly Wachowski
+    -> The Matrix Reloaded (2003) | Adventure, Action, Thriller, Science Fiction | shared: genres: Action, Science Fiction; keywords: man vs machine, martial arts, dream, artificial intelligence (a.i.), saving the world, virtual reality, fight, prophecy, truth, dystopia, cyberpunk, woman director, action hero, gnosticism; directors: Lana Wachowski, Lilly Wachowski
+    -> The Animatrix (2003) | Animation, Science Fiction | shared: genres: Science Fiction; keywords: martial arts, artificial intelligence (a.i.), hacker, virtual reality, dystopia, cyberpunk, action hero
+    -> eXistenZ (1999) | Action, Thriller, Science Fiction | shared: genres: Action, Science Fiction; keywords: hacker, virtual reality, dystopia
+- Frozen (2013) | Animation, Family, Adventure, Fantasy
+    -> Frozen II (2019) | Family, Animation, Adventure, Comedy, Fantasy | shared: genres: Animation, Family, Adventure, Fantasy; keywords: princess, magic, queen, musical, frozen; directors: Chris Buck, Jennifer Lee
+    -> Frozen Fever (2015) | Animation, Family, Adventure, Comedy | shared: genres: Animation, Family, Adventure; keywords: princess, cartoon, snowman, reindeer, frozen, woman director; directors: Chris Buck, Jennifer Lee
+    -> Olaf's Frozen Adventure (2017) | Animation, Family, Adventure, Comedy, Fantasy | shared: genres: Animation, Family, Adventure, Fantasy; keywords: cartoon, snowman
+    -> Once Upon a Snowman (2020) | Animation, Family, Comedy, Fantasy | shared: genres: Animation, Family, Fantasy; keywords: snowman
+    -> Sleeping Beauty (1959) | Fantasy, Animation, Romance, Family | shared: genres: Animation, Family, Fantasy; keywords: princess, magic, musical, based on fairy tale
+
+=== QUALITATIVE SAMPLE: by description ===
+- "A movie about space exploration and survival."
+    -> Interstellar: Nolan's Odyssey (2014) | Documentary | words: space, exploration
+    -> Journey to the Far Side of the Sun (1969) | Science Fiction | words: space, exploration
+    -> The Midnight Sky (2020) | Science Fiction, Drama | words: space, exploration
+    -> Battle Beyond the Stars (1980) | Science Fiction, Action, Adventure | words: space
+    -> Space Pirate Captain Harlock (2013) | Animation, Science Fiction | words: space
+- "A detective investigates a murder in a small town."
+    -> God Told Me To (1976) | Crime, Horror, Mystery, Science Fiction | words: detective, investigates
+    -> Homicide (1991) | Drama, Crime | words: detective, investigates, murder
+    -> Girl (2020) | Thriller | words: murder, small, town
+    -> Body Cam (2020) | Horror, Thriller, Mystery | words: investigates, murder
+    -> The Kid Detective (2020) | Comedy, Drama, Mystery | words: detective, murder, small, town
+- "A funny animated adventure for the whole family."
+    -> The New Comics (1994) | Comedy | words: funny
+    -> Turtles Forever (2009) | Animation, Science Fiction, Adventure | words: animated, adventure
+    -> If I Were a Boy (2017) | Comedy | words: funny
+    -> Playing by Heart (1998) | Comedy, Drama, Romance | words: funny, family
+    -> Tommy Boy (1995) | Comedy | words: funny, family

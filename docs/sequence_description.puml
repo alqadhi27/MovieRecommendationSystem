@@ -1,0 +1,39 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #F5F9FF
+  BorderColor #2B5C9E
+}
+
+actor "User" as U
+participant "Streamlit\ninterface" as UI
+participant "MovieRecommender" as REC
+participant "scikit-learn\n(TF-IDF, similarity)" as SK
+
+U -> UI : types a description in English,\nsets the filters (optional)
+alt empty description
+  UI --> U : message "please write a description"
+else description typed
+  UI -> REC : recommend_by_text(text, n=5, filters)
+  REC -> SK : transform(text) with the same vectorizer
+  SK --> REC : description vector
+  REC -> REC : filter_movies(filters) : candidate movies
+  REC -> SK : cosine_similarity(vector, TF-IDF matrix)
+  SK --> REC : similarities (used for sorting only)
+  REC -> REC : keep the candidates, ignore zero similarities,\nsort and keep the first 5
+  alt no movie kept (no known word or filters too strict)
+    REC --> UI : empty result
+    UI --> U : message "no movie matches"
+  else at least one movie
+    REC --> UI : up to 5 movies
+    loop for each recommended movie
+      UI -> REC : explain_by_text(text, recommended movie)
+      REC --> UI : words of the description found in the movie
+    end
+    UI --> U : shows the movies (and a message if fewer than 5)
+  end
+end
+@enduml

@@ -1,0 +1,44 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #F5F9FF
+  BorderColor #2B5C9E
+}
+
+actor "User" as U
+participant "Streamlit\ninterface" as UI
+participant "MovieRecommender" as REC
+participant "scikit-learn\n(cosine similarity)" as SK
+
+note over UI, REC : At startup the model is built only once (cache)\nand the TF-IDF matrix stays in memory.
+
+U -> UI : types part of a title
+UI -> REC : search_titles(text)
+alt no title matches
+  REC --> UI : empty result
+  UI --> U : message "no movie found"
+else at least one movie found
+  REC --> UI : matching movies (poster, title, year)
+  UI --> U : shows the movies as cards
+  U -> UI : clicks "Find similar" (filters are optional)
+  UI -> REC : recommend_by_title(movie_id, n=5, filters)
+  REC -> REC : filter_movies(filters) : candidate movies
+  REC -> SK : cosine_similarity(movie vector, TF-IDF matrix)
+  SK --> REC : similarities (used for sorting only)
+  REC -> REC : keep the candidates, exclude the chosen movie,\nsort and keep the first 5
+  alt no movie kept
+    REC --> UI : empty result
+    UI --> U : message "no movie matches"
+  else at least one movie
+    REC --> UI : up to 5 movies (title, year, genres, overview...)
+    loop for each recommended movie
+      UI -> REC : explain_by_title(movie_id, recommended movie)
+      REC --> UI : shared items (genres, keywords, directors)
+    end
+    UI --> U : shows the movies (and a message if fewer than 5)
+  end
+end
+@enduml

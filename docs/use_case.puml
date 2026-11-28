@@ -1,0 +1,34 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #F5F9FF
+  BorderColor #2B5C9E
+}
+left to right direction
+
+actor "User" as U
+
+rectangle "Movie recommendation system" {
+  usecase "Discover movies\n(home page)" as UC6
+  usecase "Search a movie\nby title and select it" as UC1
+  usecase "Search by\nfree description" as UC2
+  usecase "Get recommendations\n(5 movies at most)" as UC3
+  usecase "Apply filters\n(genre, year, rating)" as UC4
+  usecase "View the explanation\nof a recommendation" as UC5
+}
+
+U --> UC6
+U --> UC1
+U --> UC2
+UC6 ..> UC3 : <<include>>
+UC1 ..> UC3 : <<include>>
+UC2 ..> UC3 : <<include>>
+UC4 ..> UC3 : <<extend>>
+UC5 ..> UC3 : <<extend>>
+note right of UC3
+  The paginated catalogue and the statistics page
+  are future work (not in the current version).
+end note
+@enduml

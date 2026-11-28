@@ -1,0 +1,32 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #F5F9FF
+  BorderColor #2B5C9E
+}
+left to right direction
+
+actor "User" as U
+
+rectangle "Detail of the use case: Get recommendations" {
+  usecase "Get recommendations\n(by title or by description)" as UC3
+  usecase "Choose the reference movie\nor type a description" as D1
+  usecase "Compute the similarity\n(TF-IDF, cosine)" as D2
+  usecase "Select at most\n5 movies" as D3
+  usecase "Display the movies\nand their information" as D4
+  usecase "Apply filters\n(genre, year, rating)" as D5
+  usecase "Display the explanation\nof each movie" as D6
+  usecase "Display a message\n(no result, fewer than 5 movies,\nempty description)" as D7
+}
+
+U --> UC3
+UC3 ..> D1 : <<include>>
+UC3 ..> D2 : <<include>>
+UC3 ..> D3 : <<include>>
+UC3 ..> D4 : <<include>>
+D5 ..> D3 : <<extend>>
+D6 ..> D4 : <<extend>>
+D7 ..> D3 : <<extend>>
+@enduml
