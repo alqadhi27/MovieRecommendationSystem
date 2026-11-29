@@ -1,6 +1,6 @@
-# 🎬 Movie Recommendation System
+# 🎬 CineMatch — Movie Recommendation System
 
-A content-based movie discovery application built with **Python**, **Streamlit**, and **Scikit-learn**. It recommends movies from their metadata using **TF-IDF** and **cosine similarity**.
+A content-based movie discovery application built with **Python**, **Streamlit**, and **Scikit-learn**. CineMatch recommends movies using their content and metadata through **TF-IDF Vectorization** and **Cosine Similarity**.
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.13-blue?logo=python" alt="Python" />
@@ -11,166 +11,225 @@ A content-based movie discovery application built with **Python**, **Streamlit**
 
 ## Overview
 
-The application helps users discover movies in two ways:
+CineMatch helps users discover movies in two ways:
 
-1. **Find similar movies:** Search for a movie by title, select it, and receive up to five recommendations.
-2. **Recommend from a description:** Enter an English description of the kind of movie you are looking for and receive up to five matching recommendations.
+1. **Find Similar Movies:** Search for a movie by title, select it, and receive up to five recommendations.
+2. **Recommend from a Description:** Describe the kind of movie you want in English and receive up to five matching movies.
 
-The system uses movie metadata rather than user ratings or viewing history to calculate similarity.
+The system uses movie content and metadata rather than user viewing history or collaborative filtering.
 
 ## Screenshots
 
-> Add fresh screenshots of the current Streamlit interface to `assets/screenshots/` using the filenames below. These image links will display once the corresponding files are added to the repository.
+<!-- Add the actual screenshots to assets/screenshots/ before uncommenting these image links.
 
-### Movie discovery and recommendations
+### Movie Discovery
+![Movie Discovery](assets/screenshots/home.png)
 
-![Movie discovery and recommendations](assets/screenshots/movie-discovery.png)
+### Recommendations by Title
+![Title Recommendations](assets/screenshots/title-recommendations.png)
 
-### Recommendations from a description
+### Recommendations by Description
+![Description Recommendations](assets/screenshots/description-recommendations.png)
 
-![Recommendations from a description](assets/screenshots/description-recommendations.png)
+### Filters and Explanations
+![Filters and Explanations](assets/screenshots/filters-and-explanations.png)
+-->
 
-### Filters and movie details
-
-![Filters and movie details](assets/screenshots/filters-and-details.png)
+*Screenshots of the current interface will be added here.*
 
 ## Main Features
 
 | Feature | Description |
 |---|---|
-| Movie discovery | Browse a starting selection of movies, using the most-voted or random view. |
-| Title search | Search movie titles and choose from the matching results. |
-| Similarity recommendations | Return up to five movies similar to the selected movie. |
-| Text-based recommendations | Recommend movies from an English-language description. |
-| Genre filter | Keep movies that match any of the selected genres. |
-| Release-year filter | Limit the candidate movies to a selected year range. |
-| Rating filter | Set a minimum movie rating. |
-| Explanations | Show shared genres, keywords, and directors for title-based recommendations, or matching words for description-based recommendations. |
-| Movie cards | Display posters, title, year, rating, genres, language, runtime, and overview when available. |
+| Movie Discovery | Browse a selection of movies using the Most Voted or Random view. |
+| Title Search | Search movie titles and choose from matching results. |
+| Similarity Recommendations | Receive up to five movies similar to the selected movie. |
+| Text-Based Recommendations | Find movies using an English-language description. |
+| Genre Filter | Filter movies by one or more selected genres. |
+| Release-Year Filter | Restrict results to a selected release-year range. |
+| Rating Filter | Set a minimum movie rating. |
+| Recommendation Explanations | See shared metadata or matching words behind recommendations. |
+| Movie Cards | Display posters, titles, years, ratings, genres, language, runtime, and overviews. |
 
-Filters are applied to the candidate movies before the top results are selected. They do not change the similarity scores.
+Filters are applied to candidate movies before selecting the top results. They do not change the similarity scores.
 
 ## Recommendation Method
 
-The project implements **Content-Based Filtering** with the following pipeline:
+The project implements **Content-Based Filtering** using the following pipeline:
 
 ```text
-Selected movie / English description
-                |
-                v
-       Text representation
-                |
-                v
-      TF-IDF Vectorization
-                |
-                v
-       Cosine Similarity
-                |
-                v
-      Apply candidate filters
-                |
-                v
-       Rank similarity scores
-                |
-                v
-       Return up to 5 movies
-                |
-                v
-      Display explanations
+Selected Movie / English Description
+                 |
+                 v
+         Text Representation
+                 |
+                 v
+        TF-IDF Vectorization
+                 |
+                 v
+         Cosine Similarity
+                 |
+                 v
+       Apply Candidate Filters
+                 |
+                 v
+        Rank Similarity Scores
+                 |
+                 v
+        Return Up to 5 Movies
+                 |
+                 v
+       Display Recommendations
 ```
 
-### Text features
+### Text Features
 
-The text representation is built from four metadata fields:
+The text representation combines four metadata fields:
 
 - Overview
 - Genres
 - Keywords
 - Directors
 
-`TfidfVectorizer` converts these combined text features into numerical vectors. `cosine_similarity` compares the selected movie or description with the movie vectors. The vectorizer is fitted when the recommender is initialized and then reused for recommendation requests.
+`TfidfVectorizer` converts the combined text into numerical vectors. `cosine_similarity` measures the similarity between the selected movie or user description and the movies in the dataset.
 
-### Recommendation explanations
+The TF-IDF vectorizer is fitted once when the recommendation model is initialized and reused for subsequent recommendation requests.
 
-- **By title:** the application reports shared genres, keywords, and directors where available.
-- **By description:** the application reports words from the user's description that also occur in the recommended movie's text representation.
+### Recommendation Explanations
+
+- **By Title:** The system identifies shared genres, keywords, and directors between the selected movie and each recommendation.
+- **By Description:** The system identifies words from the user's description that also occur in the recommended movie's text representation.
 
 ## Architecture
 
-The application is organized into three simple layers:
+The application is organized into three main layers:
 
 ```mermaid
 flowchart TD
-    U[User] --> UI[Streamlit interface<br/>app.py]
+    U[User] --> UI[Streamlit Interface<br/>app.py]
     UI --> MR[MovieRecommender<br/>src/recommender.py]
     MR --> DL[DataLoader<br/>src/data_loader.py]
-    DL --> CSV[(data/movies_filtered.csv)]
+    DL --> CSV[(movies_filtered.csv)]
     MR --> TFIDF[TF-IDF Vectorizer]
     TFIDF --> SIM[Cosine Similarity]
-    SIM --> RANK[Filtering and ranking]
-    RANK --> UI
-    UI --> POSTERS[Movie poster images<br/>TMDB image CDN]
+    SIM --> FILTER[Filtering and Ranking]
+    FILTER --> UI
+    UI -.-> POSTERS[TMDB Image CDN]
 ```
 
-### Core components
+### Core Components
 
 | Component | Responsibility |
 |---|---|
-| `app.py` | Streamlit presentation layer: browsing, search, filters, movie cards, and results. |
-| `DataLoader` | Reads the prepared CSV, handles missing runtime/year values, splits list-like metadata, and builds the combined text feature. |
-| `MovieRecommender` | Fits TF-IDF, searches titles, filters candidate movies, calculates cosine similarity, ranks recommendations, and creates explanations. |
-| `scripts/prepare_dataset.py` | Creates the filtered application dataset from the cleaned dataset. |
-| `tests/` | Tests the data-loading and recommendation logic using a small synthetic dataset. |
+| `app.py` | Streamlit presentation layer: browsing, title search, filters, movie cards, and recommendation results. |
+| `DataLoader` | Reads the prepared CSV, cleans selected fields, splits metadata lists, and builds combined text features. |
+| `MovieRecommender` | Fits TF-IDF, searches titles, filters candidates, calculates similarity, ranks recommendations, and generates explanations. |
+| `prepare_dataset.py` | Produces the filtered application dataset from the cleaned dataset. |
+| `evaluate.py` | Measures loading and recommendation response times and generates qualitative recommendation samples. |
+| `tests/` | Contains automated tests for the data loader and recommendation logic. |
+
+## Dataset
+
+The project uses the **TMDB-IMDB Movies Dataset** published by HenryWaltson on Hugging Face.
+
+**Original dataset:**  
+[HenryWaltson / TMDB-IMDB-Movies-Dataset](https://huggingface.co/datasets/HenryWaltson/TMDB-IMDB-Movies-Dataset)
+
+### Dataset Preparation
+
+The dataset was processed in three stages:
+
+| Stage | Number of Movies |
+|---|---:|
+| Original dataset | 434,803 |
+| After cleaning and deduplication | 317,585 |
+| Final application dataset | 18,095 |
+
+The final dataset keeps movies with at least **100 votes** (`vote_count >= 100`).
+
+### Metadata Fields
+
+The application dataset contains:
+
+- Movie ID and title
+- Poster path
+- Release date
+- Overview
+- Genres
+- Keywords
+- Directors
+- Original language
+- Runtime
+- Average rating
+- Vote count
+
+### Features Used for Similarity
+
+Only the following fields are combined into the recommendation text:
+
+- Overview
+- Genres
+- Keywords
+- Directors
+
+Other fields are used for searching, filtering, sorting, or displaying movie information.
+
+The final prepared dataset is included in this repository:
+
+`data/movies_filtered.csv`
+
+The raw source CSV and the intermediate cleaned dataset are not included.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Main programming language |
-| Streamlit | Interactive web interface |
-| Pandas | CSV loading and data preparation |
-| NumPy | Numerical operations used by the project and tests |
-| Scikit-learn | TF-IDF vectorization and cosine similarity |
-| Pytest | Automated unit tests |
-| TMDB image CDN | Loads poster images from poster paths for display |
+| Python 3.13 | Main programming language |
+| Streamlit | Interactive application interface |
+| Pandas | Dataset loading and preparation |
+| NumPy | Numerical operations |
+| Scikit-learn | TF-IDF and cosine similarity |
+| SciPy | Sparse matrix support through the Scikit-learn workflow |
+| Pytest | Automated testing |
 | Git & GitHub | Version control and project hosting |
+| TMDB Image CDN | Displaying movie poster images |
 
-## Dataset
+## Evaluation
 
-The project was prepared from a combined TMDB/IMDb movie metadata dataset. The application uses these fields:
+The project includes an evaluation script that measures dataset preparation time, model startup time, and recommendation response times.
 
-- `id`, `title`, and `poster_path`
-- `release_date` and `overview`
-- `genres`, `keywords`, and `directors`
-- `original_language` and `runtime`
-- `vote_average` and `vote_count`
+### Performance Snapshot
 
-The dataset preparation script keeps movies with **at least 100 votes** and writes the application-ready file to `data/movies_filtered.csv`.
+The following measurements were recorded in the local evaluation run over 20 repetitions:
 
-### Dataset files required locally
+| Operation | Average Time |
+|---|---:|
+| Data preparation | 0.32 s |
+| Full startup (preparation + TF-IDF fitting) | 0.86 s |
+| Title search | 4.9 ms |
+| Recommendations by title | 13.9 ms |
+| Recommendations by title with filters | 19.0 ms |
+| Recommendations by description | 11.9 ms |
 
-**The dataset CSV files are not currently included in this GitHub repository.** The application therefore needs the prepared file to be supplied locally before it can run.
+The TF-IDF matrix contains **18,095 movies × 49,120 features**.
 
-Expected local data layout:
+These timings are environment-dependent and should be treated as local measurements, not universal performance guarantees.
 
-```text
-data/
-├── movies_filtered.csv          # Required by app.py
-└── processed/
-    └── movies_cleaned.csv       # Input expected by prepare_dataset.py
-```
+### Evaluation Script
 
-To generate `movies_filtered.csv`, place `movies_cleaned.csv` at `data/processed/movies_cleaned.csv` and run:
+Run the evaluation script from the project root:
 
 ```bash
-python scripts/prepare_dataset.py
+python scripts/evaluate.py
 ```
 
-The script checks for the required columns and creates `data/movies_filtered.csv`. If that output file already exists, the script stops rather than overwriting it. The raw combined dataset and the earlier cleaning step are not part of this repository, so they must be obtained/prepared separately.
+The script prints the results and saves them to:
+
+`docs/evaluation_results.txt`
+
+The current evaluation includes performance measurements and qualitative recommendation examples. It does not yet calculate formal ranking-accuracy metrics such as Precision@K or Recall@K.
 
 ## Project Structure
-
-The following tree reflects the files currently tracked in the GitHub repository:
 
 ```text
 MovieRecommendationSystem/
@@ -178,14 +237,30 @@ MovieRecommendationSystem/
 ├── README.md
 ├── app.py
 ├── requirements.txt
+│
+├── data/
+│   └── movies_filtered.csv
+│
+├── docs/
+│   ├── class_diagram.puml
+│   ├── component.puml
+│   ├── evaluation_results.txt
+│   ├── sequence_description.puml
+│   ├── sequence_title.puml
+│   ├── use_case.puml
+│   └── use_case_detail.puml
+│
 ├── scripts/
+│   ├── evaluate.py
 │   └── prepare_dataset.py
+│
 ├── src/
 │   ├── __init__.py
 │   ├── data_loader.py
 │   └── recommender.py
+│
 └── tests/
-    ├── Conftest.py
+    ├── conftest.py
     ├── test_data_loader.py
     └── test_recommender.py
 ```
@@ -194,18 +269,17 @@ MovieRecommendationSystem/
 
 ### Prerequisites
 
-- Python 3 (developed and tested with Python 3.13)
+- Python 3.13
 - Git
-- The prepared dataset at `data/movies_filtered.csv`
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/alqadhi27/MovieRecommendationSystem.git
 cd MovieRecommendationSystem
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a Virtual Environment
 
 **Windows PowerShell**
 
@@ -221,15 +295,11 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
-
-### 4. Add the prepared dataset
-
-Place `movies_filtered.csv` in the `data/` directory. See [Dataset](#dataset) for the preparation path.
 
 ## Run the Application
 
@@ -239,37 +309,48 @@ From the project root:
 python -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit, normally:
+Open the local URL provided by Streamlit, usually:
 
 ```text
 http://localhost:8501
 ```
 
-Poster images are loaded from the TMDB image CDN. An internet connection is required for posters to appear; movie recommendations themselves are calculated locally from the CSV dataset.
+**Note:** Movie recommendations are calculated locally from the CSV dataset. Poster images are loaded from the TMDB image CDN, so an internet connection is needed for posters to appear.
 
 ## Run Tests
 
-Run the test suite from the project root:
+Run the automated test suite:
 
 ```bash
 python -m pytest -v
 ```
 
-The tests use a small generated sample CSV rather than the full movie dataset. They cover data loading and cleaning, metadata splitting, text-feature construction, title search, recommendation ranking, filtering, and recommendation explanations.
+The tests use a small synthetic dataset generated through Pytest fixtures. They cover:
 
-> **Cross-platform note:** the current repository names the shared fixture file `tests/Conftest.py`. Pytest convention is `tests/conftest.py` (lowercase). Renaming it to lowercase is recommended before relying on test discovery on case-sensitive systems such as Linux.
+- Data loading and missing-file handling
+- Runtime and release-year cleaning
+- Metadata list splitting
+- Text-feature construction
+- Title search
+- Recommendation ranking
+- Genre, year, and rating filters
+- Recommendation explanations
+
+The tests do not require the full movie dataset to run.
 
 ## Scope and Limitations
 
-- The description-based search accepts English text.
-- Similarity is based on shared text features; the system does not understand meaning like a language model.
-- The project uses content-based filtering; it does not implement collaborative filtering or user-personalized learning from watch history.
-- Poster availability depends on the movie's `poster_path` and internet access.
-- The application does not require a database or external AI service.
+- English descriptions are the intended input for text-based recommendations.
+- Similarity is based on textual features, not deep semantic understanding.
+- The system does not implement collaborative filtering or recommendations based on user watch history.
+- The project does not require a database or an external AI service.
+- Poster availability depends on the source poster path and internet connectivity.
 
 ## Academic Context
 
-An individual academic project focused on applying data preparation, object-oriented Python, content-based recommendation, an interactive Streamlit interface, and automated testing.
+An individual academic project developed as part of a university Software Engineering course.
+
+The project focuses on data preparation, object-oriented Python, content-based recommendation, Streamlit interface development, UML documentation, and automated testing.
 
 ## Repository
 
