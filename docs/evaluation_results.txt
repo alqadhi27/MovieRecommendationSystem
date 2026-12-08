@@ -1,11 +1,11 @@
 === PERFORMANCE ===
 Movies: 18095 | TF-IDF matrix: 18095 x 49120
-DataLoader.prepare(): 0.32 s
+DataLoader.prepare(): 0.30 s
 Full startup (prepare + TF-IDF fit): 0.86 s
-search_titles('the'): average 4.9 ms, worst 8.8 ms (20 runs)
-recommend_by_title: average 13.9 ms, worst 16.8 ms (20 runs)
-recommend_by_title + filters: average 19.0 ms, worst 24.5 ms (20 runs)
-recommend_by_text: average 11.9 ms, worst 13.3 ms (20 runs)
+search_titles('the'): average 6.1 ms, worst 10.8 ms (20 runs)
+recommend_by_title: average 13.8 ms, worst 15.4 ms (20 runs)
+recommend_by_title + filters: average 18.9 ms, worst 20.1 ms (20 runs)
+recommend_by_text: average 12.6 ms, worst 14.6 ms (20 runs)
 
 === QUALITATIVE SAMPLE: by title ===
 - Inception (2010) | Action, Science Fiction, Adventure
